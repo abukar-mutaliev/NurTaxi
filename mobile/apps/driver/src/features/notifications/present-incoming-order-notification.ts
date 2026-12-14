@@ -35,7 +35,7 @@ export async function presentIncomingOrderNotification(
   }
 
   const Notifications = await loadExpoNotifications();
-  if (!Notifications) {
+  if (!Notifications || typeof Notifications.scheduleNotificationAsync !== 'function') {
     return;
   }
 

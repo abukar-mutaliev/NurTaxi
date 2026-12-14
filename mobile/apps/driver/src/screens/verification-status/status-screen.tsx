@@ -209,7 +209,14 @@ export function VerificationStatusScreen() {
           paddingHorizontal: sx(32),
           paddingTop: Math.max(insets.top, sy(20)) + sy(80),
         }}
-        refreshControl={<RefreshControl onRefresh={refetch} refreshing={isFetching} />}
+        refreshControl={
+          <RefreshControl
+            onRefresh={() => {
+              void refetch();
+            }}
+            refreshing={isFetching}
+          />
+        }
         showsVerticalScrollIndicator={false}
       >
         <View style={{ alignItems: 'center' }}>

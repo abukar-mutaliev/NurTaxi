@@ -76,7 +76,8 @@ describe('resolvePointAddress', () => {
     const deps: ResolvePointAddressDeps = {
       reverseViaApi: jest.fn().mockResolvedValue(null),
       cache: new Map(),
-      search: jest.fn().mockResolvedValue([suggestion()]),
+      // Чуть дальше эпсилона «та же точка» (1e-4°), но ближе лимита 150 м.
+      search: jest.fn().mockResolvedValue([suggestion({ lat: 43.1975, lng: 44.8154 })]),
       fetchImpl: jest.fn().mockResolvedValue({ ok: false, json: async () => ({}) }),
     };
 

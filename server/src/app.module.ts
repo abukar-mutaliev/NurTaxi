@@ -46,9 +46,11 @@ import { ComplianceModule } from './modules/compliance/compliance.module';
       validate: validateEnv,
     }),
     LoggerModule.forRoot(buildLoggerConfig()),
-    // Базовый rate limiting (защита от перебора, Req §20). Точечные лимиты OTP
-    // задаются на эндпоинтах через @Throttle + логика в OtpService.
-    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 100 }]),
+    // Базовый rate limiting (защита от перебора, Req §20). 100/мин не хватало
+    // живому клиенту: карта, заказ и возврат на экран вместе легко перешагивают
+    // этот потолок, и профиль падал с 429. Точечные лимиты OTP задаются на
+    // эндпоинтах через @Throttle и этот потолок не поднимают.
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 600 }]),
     MetricsModule,
     ResilienceModule,
     DatabaseModule,

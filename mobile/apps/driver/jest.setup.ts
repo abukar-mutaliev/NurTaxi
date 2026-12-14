@@ -2,6 +2,11 @@
  * Общие моки для тестов. Нативные модули не работают в Node, поэтому заменяем их
  * минимальными реализациями с теми же контрактами.
  */
+jest.mock('@react-native-async-storage/async-storage', () =>
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
+);
+
 jest.mock('expo-secure-store', () => ({
   __esModule: true,
   WHEN_UNLOCKED_THIS_DEVICE_ONLY: 'whenUnlockedThisDeviceOnly',

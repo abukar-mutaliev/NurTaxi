@@ -20,6 +20,7 @@ import {
   Platform,
   Pressable,
   ScrollView,
+  type ScrollViewInstance,
   StyleSheet,
   View,
   useWindowDimensions,
@@ -93,7 +94,7 @@ export function SaveAddressSheet({
   const translateY = useSharedValue(SHEET_SLIDE_DISTANCE);
   const backdropOpacity = useSharedValue(0);
   const keyboardOffset = useSharedValue(0);
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
 
   const canSearch = address.trim().length >= MIN_GEO_QUERY_LENGTH;
 

@@ -61,12 +61,12 @@ function warnIfFirebaseAppIdIsShared(googleServicesFile: string, packageName: st
 
   try {
     const json = JSON.parse(readFileSync(filePath, 'utf8')) as {
-      client?: Array<{
+      client?: {
         client_info?: {
           mobilesdk_app_id?: string;
           android_client_info?: { package_name?: string };
         };
-      }>;
+      }[];
     };
     const clients = json.client ?? [];
     const match = clients.find(
@@ -170,6 +170,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       'expo-secure-store',
       'expo-localization',
       'expo-font',
+      'expo-status-bar',
       'expo-web-browser',
       [
         'expo-location',
@@ -205,7 +206,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
         'expo-build-properties',
         {
           android: {
-            compileSdkVersion: 36,
+            compileSdkVersion: 37,
             targetSdkVersion: 36,
             minSdkVersion: 26,
             // Dev API на http://192.168.x.x — без этого Android (EAS build) блокирует cleartext HTTP.

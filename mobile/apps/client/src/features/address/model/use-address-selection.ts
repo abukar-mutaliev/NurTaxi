@@ -2,7 +2,6 @@
  * Выбор адреса в черновик заказа или сохранение в избранное (M3.4–M3.7).
  */
 import { useCallback } from 'react';
-import { InteractionManager } from 'react-native';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
@@ -105,7 +104,8 @@ export function useAddressSelection() {
         if (recent.address) {
           // Не двигаем список на этом же кадре: на Android Fabric падает addViewAt,
           // когда нативные SymbolView в «Недавние» переставляются и экран тут же уходит.
-          InteractionManager.runAfterInteractions(() => {
+          // InteractionManager убран в RN 0.87; requestIdleCallback ждёт свободный кадр так же.
+          requestIdleCallback(() => {
             dispatch(recentAddressUsed(recent));
           });
         }

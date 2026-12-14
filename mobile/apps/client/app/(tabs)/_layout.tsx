@@ -1,4 +1,4 @@
-import { Tabs } from 'expo-router';
+import { Tabs } from 'expo-router/js-tabs';
 import { Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 

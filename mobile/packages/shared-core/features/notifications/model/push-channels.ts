@@ -14,13 +14,17 @@ export async function ensurePushChannels(): Promise<void> {
   }
 
   const Notifications = await loadExpoNotifications();
-  if (!Notifications) {
+  if (
+    !Notifications?.AndroidImportance ||
+    typeof Notifications.setNotificationChannelAsync !== 'function'
+  ) {
     return;
   }
 
   // Уже созданный канал Android не повышает важность. Если `orders` когда-то
   // появился тихим, пуш с этим channelId система просто не показывает.
-  const minimumImportance = Notifications.AndroidImportance.HIGH ?? 4;
+  // `??` здесь не спасает: чтение `.HIGH` у `undefined` бросает раньше.
+  const minimumImportance = Notifications.AndroidImportance.HIGH;
   if (typeof Notifications.getNotificationChannelAsync === 'function') {
     const current = await Notifications.getNotificationChannelAsync('orders');
     if (

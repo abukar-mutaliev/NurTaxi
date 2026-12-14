@@ -805,13 +805,13 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   pickupHint: {
+    alignSelf: 'center',
     backgroundColor: 'rgba(255,255,255,0.92)',
     borderRadius: 16,
-    left: 16,
+    maxWidth: '88%',
     paddingHorizontal: 14,
     paddingVertical: 8,
     position: 'absolute',
-    right: 72,
   },
   pickupHintText: {
     color: '#2E2331',

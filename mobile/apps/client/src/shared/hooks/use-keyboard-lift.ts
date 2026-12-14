@@ -14,7 +14,13 @@
  * нативной иерархии, и `measureInWindow` по ним ничего не вернёт.
  */
 import { useEffect, useRef } from 'react';
-import { Dimensions, Keyboard, Platform, type KeyboardEvent, type View } from 'react-native';
+import {
+  Dimensions,
+  Keyboard,
+  Platform,
+  type KeyboardEvent,
+  type ViewInstance,
+} from 'react-native';
 import { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -35,7 +41,7 @@ function keyboardTop({ height, screenY }: { height: number; screenY: number }): 
   return screenY > 0 ? screenY : Dimensions.get('window').height - height;
 }
 
-function measureBox(view: View): Promise<{ top: number; bottom: number }> {
+function measureBox(view: ViewInstance): Promise<{ top: number; bottom: number }> {
   return new Promise((resolve) => {
     view.measureInWindow((_x, y, _width, height) => resolve({ top: y, bottom: y + height }));
   });
@@ -47,8 +53,8 @@ export interface KeyboardLiftOptions {
 
 export function useKeyboardLift({ gap = DEFAULT_GAP }: KeyboardLiftOptions = {}) {
   const { top: safeTop } = useSafeAreaInsets();
-  const anchorRef = useRef<View>(null);
-  const ceilingRef = useRef<View>(null);
+  const anchorRef = useRef<ViewInstance>(null);
+  const ceilingRef = useRef<ViewInstance>(null);
   const lift = useSharedValue(0);
 
   useEffect(() => {

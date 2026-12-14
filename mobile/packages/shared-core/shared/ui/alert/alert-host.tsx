@@ -48,7 +48,11 @@ export function AlertHost() {
     <Modal
       animationType="fade"
       navigationBarTranslucent
-      onRequestClose={() => alert && closeWithoutButton(alert)}
+      onRequestClose={() => {
+        if (alert) {
+          closeWithoutButton(alert);
+        }
+      }}
       statusBarTranslucent
       transparent
       visible={alert != null}

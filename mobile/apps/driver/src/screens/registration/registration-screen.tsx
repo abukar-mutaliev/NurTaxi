@@ -13,10 +13,17 @@
  * админ-панели: новый регион со своими правилами не требует релиза приложения.
  */
 import { useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, View, type LayoutChangeEvent } from 'react-native';
+import {
+  Pressable,
+  ScrollView,
+  View,
+  type LayoutChangeEvent,
+  type ScrollViewInstance,
+} from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Controller, useForm, useWatch, type FieldPath } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 
 import { toAppError, userErrorMessage } from '@nurtaxi/shared-core/shared/api';
 import {
@@ -82,7 +89,7 @@ export function RegistrationScreen() {
   // Из профиля на карточку «Разрешение такси» приходим с `section=permit` — тогда после
   // вёрстки прокручиваем форму сразу к блоку разрешения, а не оставляем вверху (на авто).
   const { section } = useLocalSearchParams<{ section?: string }>();
-  const scrollRef = useRef<ScrollView>(null);
+  const scrollRef = useRef<ScrollViewInstance>(null);
   const permitOffsetRef = useRef(0);
   const didScrollToPermitRef = useRef(false);
 
@@ -107,7 +114,7 @@ export function RegistrationScreen() {
     setValue,
     setError,
     formState: { errors, isValid },
-  } = useForm<DriverRegistrationForm>({
+  } = useForm<z.input<typeof driverRegistrationFormSchema>, unknown, DriverRegistrationForm>({
     resolver: zodResolver(driverRegistrationFormSchema),
     mode: 'onChange',
     defaultValues: {
@@ -198,7 +205,9 @@ export function RegistrationScreen() {
         <Button
           disabled={!isValid || permitMissing || submitting}
           loading={submitting}
-          onPress={handleSubmit(onSubmit)}
+          onPress={() => {
+            void handleSubmit(onSubmit)();
+          }}
           title="Далее — документы"
         />
       }

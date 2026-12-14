@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, View, type TextInputInstance } from 'react-native';
 
 import { brandColors, Text, typeScale } from '@nurtaxi/shared-core/shared/ui';
 
@@ -36,7 +36,7 @@ export function CodeOtpInput({
   editable = true,
   scale = 1,
 }: CodeOtpInputProps) {
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
   const [focused, setFocused] = useState(false);
 
   useEffect(() => {

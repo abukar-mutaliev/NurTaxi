@@ -143,7 +143,8 @@ async function findDriverProfiles(
   }
 
   if (opts.phone) {
-    const user = await manager.getRepository(User).findOne({ where: { phone: opts.phone } });
+    const users = await manager.getRepository(User).find({ where: { phone: opts.phone } });
+    const user = users.find((item) => item.role === Role.Driver) ?? users[0];
     if (!user) {
       throw new Error(`Пользователь с телефоном ${opts.phone} не найден`);
     }

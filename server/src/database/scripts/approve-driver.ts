@@ -65,11 +65,12 @@ async function findDriverProfile(
 
   if (identifier.phone) {
     const digits = identifier.phone.replace(/\D/g, '');
-    const user = await manager
+    const users = await manager
       .getRepository(User)
       .createQueryBuilder('user')
       .where(`regexp_replace(user.phone, '\\D', '', 'g') = :digits`, { digits })
-      .getOne();
+      .getMany();
+    const user = users.find((item) => item.role === Role.Driver) ?? users[0];
 
     if (!user) {
       throw new DriverLookupError(`Пользователь с телефоном ${identifier.phone} не найден`);

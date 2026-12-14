@@ -9,6 +9,7 @@ import { useCallback } from 'react';
 import { useDispatch } from 'react-redux';
 
 import { baseApi, toAppError, type AppError } from '@nurtaxi/shared-core/shared/api';
+import { appConfig } from '@nurtaxi/shared-core/shared/config';
 import { normalizePhone, tokenStorage } from '@nurtaxi/shared-core/shared/lib';
 import type {
   OtpRequestResponse,
@@ -51,7 +52,7 @@ export function useAuth(): AuthActions {
   const requestOtp = useCallback(
     async (rawPhone: string) => {
       const phone = normalizePhone(rawPhone);
-      const result = await requestOtpMutation({ phone }).unwrap();
+      const result = await requestOtpMutation({ phone, role: appConfig.accountRole }).unwrap();
       dispatch(
         otpRequested({
           phone,
@@ -68,7 +69,7 @@ export function useAuth(): AuthActions {
   const verifyOtp = useCallback(
     async (rawPhone: string, code: string) => {
       const phone = normalizePhone(rawPhone);
-      const result = await verifyOtpMutation({ phone, code }).unwrap();
+      const result = await verifyOtpMutation({ phone, code, role: appConfig.accountRole }).unwrap();
       await tokenStorage.save({
         accessToken: result.accessToken,
         refreshToken: result.refreshToken,
@@ -82,7 +83,7 @@ export function useAuth(): AuthActions {
   const pollOtpStatus = useCallback(
     async (rawPhone: string) => {
       const phone = normalizePhone(rawPhone);
-      const result = await otpStatusMutation({ phone }).unwrap();
+      const result = await otpStatusMutation({ phone, role: appConfig.accountRole }).unwrap();
       if (result.accessToken && result.refreshToken && result.user) {
         await tokenStorage.save({
           accessToken: result.accessToken,

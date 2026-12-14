@@ -27,6 +27,7 @@ export class AuthController {
     return this.authService.verifyOtp(dto.phone, dto.code, {
       ip: req.ip,
       userAgent: req.headers['user-agent'] ?? null,
+      accountRole: dto.role,
     });
   }
 
@@ -40,6 +41,7 @@ export class AuthController {
     return this.authService.pollOtp(dto.phone, {
       ip: req.ip,
       userAgent: req.headers['user-agent'] ?? null,
+      accountRole: dto.role,
     });
   }
 

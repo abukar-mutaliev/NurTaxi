@@ -100,6 +100,15 @@ export class AdminStaffService {
         });
       }
 
+      const matches = await this.usersService.findAllByPhone(phone);
+      const staff = matches.find(
+        (user) => user.role === Role.SuperAdmin || STAFF_ROLES.includes(user.role),
+      );
+      if (staff) return staff;
+      const client = matches.find((user) => user.role === Role.Client);
+      if (client) return client;
+      if (matches[0]) return matches[0];
+
       const { user } = await this.usersService.findOrCreateClient(phone);
       return user;
     }

@@ -11,6 +11,7 @@ import { OtpService, type OtpRequestResult } from './otp/otp.service';
 import { TokenService, type TokenPair } from './token/token.service';
 import { AuthEventsService } from './auth-events.service';
 import { AuthEventType } from '../../common/enums/compliance.enum';
+import { Role } from '../../common/enums/role.enum';
 import { MobileIdService, type MobileIdRequestResult } from './mobile-id/mobile-id.service';
 import type { MobileIdChallengeStatus } from './mobile-id/mobile-id.status';
 
@@ -31,6 +32,8 @@ export type AuthStatusResult =
 interface RequestMeta {
   ip?: string | null;
   userAgent?: string | null;
+  /** Приложение, из которого входят. Без поля открывается клиентский аккаунт. */
+  accountRole?: Role.Client | Role.Driver;
 }
 
 @Injectable()
@@ -101,7 +104,7 @@ export class AuthService {
 
   /**
    * Подтверждение кода: единый флоу регистрации/входа (Req §8.1).
-   * Новому номеру создаётся клиентский аккаунт.
+   * `accountRole` выбирает аккаунт на этом номере: клиент и водитель живут отдельно.
    */
   async verifyOtp(phone: string, code: string, meta?: RequestMeta): Promise<AuthResult> {
     try {
@@ -133,7 +136,8 @@ export class AuthService {
   }
 
   private async completeLogin(phone: string, meta?: RequestMeta): Promise<AuthResult> {
-    const { user, isNew } = await this.usersService.findOrCreateClient(phone);
+    const role = meta?.accountRole === Role.Driver ? Role.Driver : Role.Client;
+    const { user, isNew } = await this.usersService.findOrCreateAccount(phone, role);
     const tokens = await this.tokenService.issueForUser({
       id: user.id,
       role: user.role,

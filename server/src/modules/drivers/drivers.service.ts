@@ -186,6 +186,13 @@ export class DriversService {
     }
 
     if (user.role === Role.Client) {
+      const driverAccount = await this.usersService.findByPhone(user.phone, Role.Driver);
+      if (driverAccount) {
+        throw new ConflictException({
+          code: 'DRIVER_ACCOUNT_EXISTS',
+          message: 'Аккаунт водителя для этого номера уже есть. Войдите в приложение водителя',
+        });
+      }
       user.role = Role.Driver;
       await this.drivers.manager.getRepository(User).save(user);
     }
@@ -893,8 +900,11 @@ export class DriversService {
 
     const user = await this.usersService.getByIdOrThrow(userId);
     if (user.role === Role.Driver) {
-      user.role = Role.Client;
-      await this.drivers.manager.getRepository(User).save(user);
+      const clientAccount = await this.usersService.findByPhone(user.phone, Role.Client);
+      if (!clientAccount) {
+        user.role = Role.Client;
+        await this.drivers.manager.getRepository(User).save(user);
+      }
     }
   }
 

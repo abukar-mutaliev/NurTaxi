@@ -251,6 +251,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       requestTimeoutMs: Number(process.env.EXPO_PUBLIC_REQUEST_TIMEOUT_MS ?? 15000),
       debugNetwork: process.env.EXPO_PUBLIC_DEBUG_NETWORK === 'true',
       yandexMapKitApiKeyConfigured: Boolean(yandexMapKitApiKey),
+      accountRole: 'driver',
       eas: {
         projectId: process.env.EAS_PROJECT_ID ?? 'cec4ade8-f19d-4bf6-ac74-611942753ffd',
       },

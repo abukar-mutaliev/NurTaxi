@@ -24,6 +24,8 @@ export interface AppConfigExtra {
   yandexMapKitApiKey?: string;
   /** Ключ Yandex MapKit вшивается в native-сборку при `eas build` / `expo prebuild`. */
   yandexMapKitApiKeyConfigured: boolean;
+  /** Какой аккаунт это приложение открывает с одного номера телефона. */
+  accountRole: 'client' | 'driver';
 }
 
 const DEFAULTS: AppConfigExtra = {
@@ -32,7 +34,18 @@ const DEFAULTS: AppConfigExtra = {
   requestTimeoutMs: 15_000,
   debugNetwork: false,
   yandexMapKitApiKeyConfigured: false,
+  accountRole: 'client',
 };
+
+function resolveAccountRole(extra: Partial<AppConfigExtra>): 'client' | 'driver' {
+  if (extra.accountRole === 'driver' || extra.accountRole === 'client') {
+    return extra.accountRole;
+  }
+
+  const bundle =
+    Constants.expoConfig?.android?.package ?? Constants.expoConfig?.ios?.bundleIdentifier ?? '';
+  return bundle.includes('driver') ? 'driver' : 'client';
+}
 
 function resolveYandexMapKitApiKey(extra: Partial<AppConfigExtra>): string | undefined {
   const fromExtra = extra.yandexMapKitApiKey?.trim();
@@ -68,10 +81,12 @@ function deriveWsUrl(apiUrl: string): string {
 
 const extra = readExtra();
 const yandexMapKitApiKey = resolveYandexMapKitApiKey(extra);
+const accountRole = resolveAccountRole(extra);
 
 export const appConfig: Readonly<AppConfigExtra> & { wsUrl: string } = Object.freeze({
   ...DEFAULTS,
   ...extra,
+  accountRole,
   yandexMapKitApiKey,
   yandexMapKitApiKeyConfigured: Boolean(yandexMapKitApiKey),
   wsUrl: extra.wsUrl ?? deriveWsUrl(extra.apiUrl ?? DEFAULTS.apiUrl),

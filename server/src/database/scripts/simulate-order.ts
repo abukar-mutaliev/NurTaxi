@@ -196,8 +196,12 @@ function isTokenFresh(token: string): boolean {
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Вход по OTP: в dev код возвращается прямо в ответе (`OtpService`). */
-async function login(base: string, phone: string): Promise<string> {
-  const cacheKey = `${base}|${phone}`;
+async function login(
+  base: string,
+  phone: string,
+  role: 'client' | 'driver' = 'client',
+): Promise<string> {
+  const cacheKey = `${base}|${role}|${phone}`;
   const cache = readTokenCache();
   const cached = cache[cacheKey];
 
@@ -218,7 +222,7 @@ async function login(base: string, phone: string): Promise<string> {
   const verified = await api<{ accessToken: string; user: { role: string } }>(
     base,
     '/auth/otp/verify',
-    { method: 'POST', body: { phone, code: requested.devCode } },
+    { method: 'POST', body: { phone, code: requested.devCode, role } },
   );
 
   cache[cacheKey] = verified.accessToken;
@@ -302,7 +306,7 @@ async function cancelActiveOrders(args: Args, clientToken: string): Promise<void
 }
 
 async function prepareDriver(args: Args): Promise<string> {
-  const token = await login(args.api, args.driverPhone);
+  const token = await login(args.api, args.driverPhone, 'driver');
 
   const profile = await api<{
     id: string;

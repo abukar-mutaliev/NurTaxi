@@ -239,6 +239,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
       debugNetwork: process.env.EXPO_PUBLIC_DEBUG_NETWORK === 'true',
       yandexMapKitApiKey,
       yandexMapKitApiKeyConfigured: Boolean(yandexMapKitApiKey),
+      accountRole: 'client',
       eas: {
         projectId: process.env.EAS_PROJECT_ID ?? '23171864-56c6-4858-9b1c-16b8a3740906',
       },

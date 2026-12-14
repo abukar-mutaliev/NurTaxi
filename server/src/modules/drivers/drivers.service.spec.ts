@@ -76,6 +76,9 @@ describe('DriversService', () => {
       if (id === userId) return Promise.resolve({ ...user });
       return Promise.reject(new Error('not found'));
     }),
+    findByPhone: jest.fn((_phone?: string, _role?: Role): Promise<User | null> =>
+      Promise.resolve(null),
+    ),
   };
 
   const driversRepoMock = {
@@ -236,6 +239,16 @@ describe('DriversService', () => {
       year: 2020,
     },
   };
+
+  it('не превращает клиента в водителя, если аккаунт водителя уже есть', async () => {
+    usersServiceMock.findByPhone.mockResolvedValueOnce({
+      id: 'driver-user',
+      role: Role.Driver,
+    } as User);
+    await expect(service.register(userId, registerDto)).rejects.toMatchObject({
+      response: { code: 'DRIVER_ACCOUNT_EXISTS' },
+    });
+  });
 
   it('регистрирует водителя и меняет роль на driver', async () => {
     const profile = await service.register(userId, registerDto);

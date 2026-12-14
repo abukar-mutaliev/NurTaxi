@@ -37,13 +37,14 @@ export const DEFAULT_PRIVACY_SETTINGS: PrivacySettings = {
 /**
  * Пользователь системы (Des §13.1). Единая сущность для всех ролей;
  * профиль водителя расширяется отдельной сущностью DriverProfile (Фаза 2).
+ * Один телефон может принадлежать и клиенту, и водителю — это два пользователя.
  */
 @Entity('users')
+@Index('uq_users_phone_role', ['phone', 'role'], { unique: true })
 export class User {
   @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Index('uq_users_phone', { unique: true })
   @Column({ type: 'varchar', length: 20 })
   phone!: string;
 

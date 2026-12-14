@@ -15,6 +15,7 @@ import {
   DRIVER_ACTIVE_ORDER_STATUSES,
   OrderStatus,
 } from '../../common/enums/order-status.enum';
+import { Role } from '../../common/enums/role.enum';
 import { EventBusService } from '../../messaging/event-bus.service';
 import { DriversService } from '../drivers/drivers.service';
 import { GeoService } from '../geo/geo.service';
@@ -380,10 +381,7 @@ export class OrdersService {
   }
 
   private async offerToBestDriver(order: Order, onlineIds: Set<string>): Promise<void> {
-    const selfDriver = await this.driversService.findProfileByUserId(order.clientId);
-    if (selfDriver) {
-      onlineIds.delete(selfDriver.id);
-    }
+    await this.excludeSamePersonDriver(order, onlineIds);
 
     const candidates = await this.matching.findCandidates(
       order.regionId,
@@ -422,6 +420,33 @@ export class OrdersService {
     if (offer) {
       await this.sendOfferToDriver(order, offer);
     }
+  }
+
+  /** Не предлагать заказ водителю с тем же телефоном, даже если это другой пользователь. */
+  private async excludeSamePersonDriver(order: Order, onlineIds: Set<string>): Promise<void> {
+    const selfDriver = await this.driversService.findProfileByUserId(order.clientId);
+    if (selfDriver) {
+      onlineIds.delete(selfDriver.id);
+    }
+
+    const client = await this.usersService?.findById(order.clientId);
+    if (!client) return;
+
+    const driverAccount = await this.usersService?.findByPhone(client.phone, Role.Driver);
+    if (!driverAccount || driverAccount.id === client.id) return;
+
+    const sibling = await this.driversService.findProfileByUserId(driverAccount.id);
+    if (sibling) {
+      onlineIds.delete(sibling.id);
+    }
+  }
+
+  private async isSamePerson(clientId: string, driverUserId: string): Promise<boolean> {
+    if (clientId === driverUserId) return true;
+
+    const client = await this.usersService?.findById(clientId);
+    const driver = await this.usersService?.findById(driverUserId);
+    return Boolean(client && driver && client.phone === driver.phone);
   }
 
   private async cancelUnmatchedOrder(orderId: string): Promise<void> {
@@ -589,7 +614,7 @@ export class OrdersService {
       });
     }
 
-    if (order.clientId === driverUserId) {
+    if (await this.isSamePerson(order.clientId, driverUserId)) {
       throw new ForbiddenException({
         code: 'FORBIDDEN',
         message: 'Нельзя принять свой заказ',

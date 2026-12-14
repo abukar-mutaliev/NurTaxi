@@ -72,6 +72,8 @@ export type AuthChallengeStatus = 'pending' | 'otp_required' | 'confirmed' | 'fa
 
 export interface OtpRequestPayload {
   phone: string;
+  /** Какой аккаунт открыть на этом номере. Сервер без поля выбирает клиента. */
+  role?: Extract<Role, 'client' | 'driver'>;
 }
 
 export interface OtpRequestResponse {
@@ -95,6 +97,8 @@ export type OtpStatusResponse = {
 export interface OtpVerifyPayload {
   phone: string;
   code: string;
+  /** Какой аккаунт открыть на этом номере. Сервер без поля выбирает клиента. */
+  role?: Extract<Role, 'client' | 'driver'>;
 }
 
 export interface TokenPair {

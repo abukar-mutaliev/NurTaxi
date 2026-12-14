@@ -42,7 +42,7 @@ async function upsertUser(manager: EntityManager, def: (typeof SEED_USERS)[numbe
   const repo = manager.getRepository(User);
   const existing =
     (await repo.findOne({ where: { id: def.id } })) ??
-    (await repo.findOne({ where: { phone: def.phone } }));
+    (await repo.findOne({ where: { phone: def.phone, role: def.role } }));
 
   const payload: Partial<User> = {
     id: def.id,

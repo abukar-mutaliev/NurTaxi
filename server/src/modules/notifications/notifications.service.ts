@@ -20,6 +20,7 @@ export interface NotifyUserOptions {
   titleOverride?: string;
   bodyOverride?: string;
   ttlSeconds?: number;
+  tag?: string;
 }
 
 @Injectable()
@@ -69,6 +70,7 @@ export class NotificationsService {
           data: sanitizePushData({ eventId: options.eventType, ...data }),
           ttlSeconds: options.ttlSeconds,
           channelId: pushChannelForEvent(options.eventType),
+          tag: options.tag,
         });
       }
 

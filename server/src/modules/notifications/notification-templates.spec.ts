@@ -3,6 +3,7 @@ import {
   getOrderStatusLabelRu,
   isChannelEnabled,
   pushChannelForEvent,
+  shouldNotifyOrderStatusChange,
 } from './notification-templates';
 
 describe('notification-templates', () => {
@@ -14,6 +15,12 @@ describe('notification-templates', () => {
     expect(getOrderStatusLabelRu('searching_driver')).toBe('Ищем водителя');
     expect(getOrderStatusLabelRu('driver_en_route')).toBe('Водитель едет к вам');
     expect(getOrderStatusLabelRu('unknown_status')).toBe('Статус поездки обновлён');
+  });
+
+  it('не шлёт общий статус, когда водитель назначен — для этого есть отдельный пуш', () => {
+    expect(shouldNotifyOrderStatusChange('driver_assigned')).toBe(false);
+    expect(shouldNotifyOrderStatusChange('driver_en_route')).toBe(true);
+    expect(shouldNotifyOrderStatusChange('driver_arrived')).toBe(true);
   });
 
   it('шаблон предложения водителю не содержит адрес и телефон', () => {

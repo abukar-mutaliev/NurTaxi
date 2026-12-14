@@ -565,11 +565,13 @@ export class OrdersService {
     }
 
     // Свёрнутый Android рвёт сокет за секунды. Пуш будит водителя; адрес в него не кладём.
+    // Короткий ttl здесь нельзя: пока телефон спит, FCM выбрасывает такое сообщение,
+    // и водитель не видит «Новый заказ», хотя клиенту пуши без ttl доходят.
     void this.notifications
       ?.notifyUser({
         userId: driverUserId,
         eventType: 'order.offer',
-        ttlSeconds: 30,
+        tag: 'order-offer',
       })
       .catch((error: unknown) => {
         this.logger.warn(

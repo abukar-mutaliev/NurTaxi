@@ -15,6 +15,7 @@ describe('buildExpoPushMessage', () => {
       data,
       ttlSeconds: 30,
       channelId: 'orders',
+      tag: 'order-offer',
     });
 
     expect(message).toEqual({
@@ -26,6 +27,7 @@ describe('buildExpoPushMessage', () => {
       priority: 'high',
       channelId: 'orders',
       ttl: 30,
+      tag: 'order-offer',
     });
     expect(JSON.stringify(message)).not.toContain('79280000001');
     expect(JSON.stringify(message)).not.toContain('Назрань');

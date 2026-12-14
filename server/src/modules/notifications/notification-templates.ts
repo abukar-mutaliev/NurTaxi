@@ -78,6 +78,16 @@ export function getOrderStatusLabelRu(status: string): string {
   return ORDER_STATUS_LABELS_RU[status] ?? 'Статус поездки обновлён';
 }
 
+/**
+ * Статусы, для которых уже есть отдельное событие и шаблон.
+ * Иначе клиент получает два пуша на один переход.
+ */
+const STATUSES_WITH_DEDICATED_NOTIFICATION = new Set(['driver_assigned']);
+
+export function shouldNotifyOrderStatusChange(toStatus: string): boolean {
+  return !STATUSES_WITH_DEDICATED_NOTIFICATION.has(toStatus);
+}
+
 export function getNotificationTemplate(eventType: string): NotificationTemplate | null {
   return templates[eventType] ?? null;
 }

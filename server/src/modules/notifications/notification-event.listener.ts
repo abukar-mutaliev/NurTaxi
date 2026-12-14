@@ -2,7 +2,7 @@ import { Injectable, OnModuleInit } from '@nestjs/common';
 import { EventBusService } from '../../messaging/event-bus.service';
 import { FREE_WAITING_SECONDS, WAITING_PRICE_PER_MINUTE } from '../orders/waiting';
 import { NotificationsService } from './notifications.service';
-import { getOrderStatusLabelRu } from './notification-templates';
+import { getOrderStatusLabelRu, shouldNotifyOrderStatusChange } from './notification-templates';
 
 @Injectable()
 export class NotificationEventListener implements OnModuleInit {
@@ -29,6 +29,14 @@ export class NotificationEventListener implements OnModuleInit {
 
   private async handle(eventType: string, payload: unknown): Promise<void> {
     const data = payload as Record<string, unknown>;
+    if (
+      eventType === 'order.status_changed' &&
+      typeof data.toStatus === 'string' &&
+      !shouldNotifyOrderStatusChange(data.toStatus)
+    ) {
+      return;
+    }
+
     const userId = this.resolveUserId(eventType, data);
     if (!userId) return;
 

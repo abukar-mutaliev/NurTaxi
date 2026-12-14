@@ -10,6 +10,7 @@ export interface ExpoPushMessage {
   priority: 'high';
   channelId: 'orders' | 'promo';
   ttl?: number;
+  tag?: string;
 }
 
 export function isExpoPushToken(token: string): boolean {
@@ -33,5 +34,6 @@ export function buildExpoPushMessage(token: string, message: PushMessage): ExpoP
     priority: 'high',
     channelId,
     ...(message.ttlSeconds != null ? { ttl: message.ttlSeconds } : {}),
+    ...(message.tag ? { tag: message.tag } : {}),
   };
 }

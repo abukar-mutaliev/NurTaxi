@@ -18,6 +18,20 @@ export async function ensurePushChannels(): Promise<void> {
     return;
   }
 
+  // Уже созданный канал Android не повышает важность. Если `orders` когда-то
+  // появился тихим, пуш с этим channelId система просто не показывает.
+  const minimumImportance = Notifications.AndroidImportance.HIGH ?? 4;
+  if (typeof Notifications.getNotificationChannelAsync === 'function') {
+    const current = await Notifications.getNotificationChannelAsync('orders');
+    if (
+      current &&
+      current.importance < minimumImportance &&
+      typeof Notifications.deleteNotificationChannelAsync === 'function'
+    ) {
+      await Notifications.deleteNotificationChannelAsync('orders');
+    }
+  }
+
   await Notifications.setNotificationChannelAsync('orders', {
     name: 'Заказы',
     importance: Notifications.AndroidImportance.MAX,

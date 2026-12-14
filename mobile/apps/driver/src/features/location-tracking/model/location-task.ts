@@ -16,6 +16,7 @@ import type { GeoPoint } from '@nurtaxi/shared-core/shared/model';
 
 import { persistor, store } from '@/app/store/store';
 import { createFixFilter, fixFromCoords, type DriverFix } from '@/features/driver-position';
+import { pollBackgroundOrderNotification } from '@/features/notifications/present-incoming-order-notification';
 import { positionSent } from '@/processes/shift';
 
 export const DRIVER_LOCATION_TASK = 'nurtaxi-driver-location-task';
@@ -105,6 +106,9 @@ TaskManager.defineTask(DRIVER_LOCATION_TASK, async ({ data, error }) => {
   }
 
   const fix = fixFromCoords(last.coords);
+  // Реакт в фоне замирает и опрос предложения вместе с ним. Задача геолокации ещё работает,
+  // даже если саму точку клиенту показывать нельзя.
+  void pollBackgroundOrderNotification();
   // Точка по вышкам между точными отсчётами GPS — выброс, клиенту её показывать нельзя.
   if (!acceptFix(fix, Date.now())) {
     return;

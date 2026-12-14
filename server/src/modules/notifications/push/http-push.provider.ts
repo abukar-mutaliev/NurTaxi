@@ -35,6 +35,7 @@ export class HttpPushProvider implements PushProvider {
           channelId: message.channelId ?? 'orders',
           priority: 'high',
           sound: 'default',
+          ...(message.tag ? { tag: message.tag } : {}),
           ...(message.ttlSeconds != null ? { ttl: message.ttlSeconds } : {}),
         }),
         signal: AbortSignal.timeout(4000),

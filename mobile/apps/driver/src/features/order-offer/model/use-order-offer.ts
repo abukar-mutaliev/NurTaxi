@@ -25,6 +25,11 @@ import {
   type WithRealtimeState,
 } from '@nurtaxi/shared-core/features/realtime';
 
+import {
+  dismissIncomingOrderNotification,
+  presentIncomingOrderNotification,
+} from '@/features/notifications/present-incoming-order-notification';
+
 /** Сколько секунд осталось до истечения предложения. */
 function secondsLeft(expiresAt: string): number {
   const diff = new Date(expiresAt).getTime() - Date.now();
@@ -62,6 +67,7 @@ export function useOrderOffer(): OrderOfferState {
     }
     setOffer(next);
     setRemaining(secondsLeft(next.expiresAt));
+    void presentIncomingOrderNotification(next.orderId, next.expiresAt);
   }, []);
 
   useEffect(() => {
@@ -129,6 +135,7 @@ export function useOrderOffer(): OrderOfferState {
       setRemaining(left);
       if (left === 0) {
         setOffer(null);
+        void dismissIncomingOrderNotification();
       }
     };
 
@@ -144,6 +151,7 @@ export function useOrderOffer(): OrderOfferState {
       }
       return null;
     });
+    void dismissIncomingOrderNotification();
   }, []);
 
   return useMemo(() => ({ offer, secondsLeft: remaining, dismiss }), [offer, remaining, dismiss]);
